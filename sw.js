@@ -1,4 +1,4 @@
-const CACHE_NAME = "handball-program-v3";
+const CACHE_NAME = "handball-program-v4";
 const ASSETS = ["./index.html","./app.js","./data.js","./timer.js","./manifest.json","./icon.svg"];
 
 self.addEventListener("install", (event)=>{

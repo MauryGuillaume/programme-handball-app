@@ -157,12 +157,12 @@ function openSession(week, day){
   if(info.blocks){
     // Semaine 7/8 override format
     let blocksHtml = info.blocks.map(b=>{
-      const itemsHtml = b.items.map(i=>`<li>${i}</li>`).join("");
+      const itemsHtml = renderExerciseListItems(b.items);
       const noteHtml = b.note ? `<div class="hint">${b.note}</div>` : "";
       const timerBtn = buildTimerButton(b.title, b.items.join(" · ") + " " + (b.note||""));
       return `<div class="card">
         <div class="section-title" style="margin-top:0;">${b.title}</div>
-        <ol class="exlist">${itemsHtml}</ol>
+        <div class="exlist">${itemsHtml}</div>
         ${noteHtml}
         ${timerBtn}
       </div>`;
@@ -190,7 +190,7 @@ function openSession(week, day){
   else if(info.type==="hiit") volumeLabel = `${wp.hiit} (5 exercices, 30s/30s)`;
   else volumeLabel = "Allure d'aisance, sans chrono strict";
 
-  let exHtml = info.exercises.map(e=>`<li>${e}</li>`).join("");
+  let exHtml = renderExerciseListItems(info.exercises);
 
   let extraNote = info.note ? `<div class="hint">${info.note}</div>` : "";
 
@@ -234,7 +234,7 @@ function openSession(week, day){
     </div>
     <div class="card">
       <div class="section-title" style="margin-top:0;">Exercices</div>
-      <ol class="exlist">${exHtml}</ol>
+      <div class="exlist">${exHtml}</div>
     </div>
     <div class="card">
       <div class="section-title" style="margin-top:0;">Retour au calme (3-5 min)</div>
@@ -304,6 +304,37 @@ function buildTimerButton(title, text){
 
 function escapeJs(str){
   return String(str).replace(/'/g, "\\'");
+}
+
+// ===== Exercice : liste avec bouton info + modal détail =====
+let _exerciseModalRegistry = [];
+
+function renderExerciseListItems(items){
+  _exerciseModalRegistry = items.slice();
+  return items.map((label, idx)=>{
+    const found = findExerciseByLabel(label);
+    const infoBtn = found ? `<button class="info-btn" onclick="openExerciseModalByLabel(${idx})">ⓘ</button>` : "";
+    return `<div class="exlist-item"><span class="exlabel">${label}</span>${infoBtn}</div>`;
+  }).join("");
+}
+
+function openExerciseModalByLabel(idx){
+  const label = _exerciseModalRegistry[idx];
+  const ex = findExerciseByLabel(label);
+  if(!ex) return;
+  openExerciseModal(ex);
+}
+
+function openExerciseModal(ex){
+  document.getElementById("exModalSvg").innerHTML = ex.svg ? `<svg class="exmodal-svg" viewBox="0 0 100 100">${EX_SVG[ex.svg].replace(/<svg[^>]*>|<\/svg>/g,"")}</svg>` : "";
+  document.getElementById("exModalTitle").textContent = ex.name;
+  document.getElementById("exModalMuscles").innerHTML = (ex.muscles||[]).map(m=>`<span class="muscletag">${m}</span>`).join("");
+  document.getElementById("exModalSteps").innerHTML = ex.steps.map((s,i)=>`<p>${i+1}. ${s}</p>`).join("");
+  document.getElementById("exModalOverlay").classList.add("open");
+}
+
+function closeExerciseModal(){
+  document.getElementById("exModalOverlay").classList.remove("open");
 }
 
 // ===== Nutrition =====
@@ -444,17 +475,24 @@ function shareShoppingList(){
 }
 
 // ===== Library =====
+let _libraryExerciseList = [];
+
 function renderLibrary(){
+  _libraryExerciseList = [];
   let html = "";
   for(const group of EXERCISE_LIBRARY){
     html += `<div class="card"><div class="section-title" style="margin-top:0;">${group.cat}</div>`;
     for(const ex of group.items){
+      const idx = _libraryExerciseList.length;
+      _libraryExerciseList.push(ex);
       const muscleTags = ex.muscles.map(m=>`<span class="muscletag">${m}</span>`).join("");
-      const steps = ex.steps.map((s,i)=>`<p>${i+1}. ${s}</p>`).join("");
-      html += `<div class="exdetail">
-        <b>${ex.name}</b>
-        <div style="margin-bottom:4px;">${muscleTags}</div>
-        ${steps}
+      const svgHtml = ex.svg ? `<svg viewBox="0 0 100 100" style="width:60px;height:60px;background:var(--cream);border-radius:10px;padding:6px;flex:0 0 auto;">${EX_SVG[ex.svg].replace(/<svg[^>]*>|<\/svg>/g,"")}</svg>` : "";
+      html += `<div class="exdetail" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;" onclick="openExerciseModal(_libraryExerciseList[${idx}])">
+        ${svgHtml}
+        <div style="flex:1;">
+          <b>${ex.name}</b>
+          <div style="margin-bottom:4px;">${muscleTags}</div>
+        </div>
       </div>`;
     }
     html += `</div>`;
