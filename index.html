@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Force. Explosivité. Endurance.</title>
+<meta name="theme-color" content="#e8491d">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --orange:#e8491d;
+  --green:#2f6b4f;
+  --black:#161513;
+  --cream:#f2ede4;
+  --gray:#6b6660;
+  --bg:#faf8f4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--black);padding-bottom:70px;}
+h1,h2,h3{font-family:inherit;font-weight:900;letter-spacing:-0.02em;text-transform:uppercase;margin:0 0 8px;}
+.header{background:var(--black);color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:20;}
+.header h1{font-size:20px;margin:0;}
+.header .sub{color:#bbb;font-size:12px;margin-top:2px;}
+.container{padding:14px;max-width:640px;margin:0 auto;}
+.card{background:#fff;border:1px solid #e5e0d6;border-radius:14px;padding:16px;margin-bottom:12px;}
+.card.dark{background:var(--black);color:#fff;border:none;}
+.card.orange{background:var(--orange);color:#fff;border:none;}
+.card.green-bg{background:var(--green);color:#fff;border:none;}
+.tag{display:inline-block;background:var(--cream);color:var(--gray);font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;margin-right:4px;margin-bottom:4px;text-transform:uppercase;}
+.badge-orange{background:var(--orange);color:#fff;}
+.badge-green{background:var(--green);color:#fff;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.stat{background:var(--cream);border-radius:10px;padding:10px;text-align:center;}
+.stat b{display:block;font-size:20px;}
+.stat span{font-size:11px;color:var(--gray);text-transform:uppercase;}
+
+/* bottom nav */
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e0d6;display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom);}
+.tabbar button{flex:1;background:none;border:none;padding:8px 2px 6px;font-size:10px;font-weight:700;color:var(--gray);display:flex;flex-direction:column;align-items:center;gap:2px;text-transform:uppercase;}
+.tabbar button .ic{font-size:18px;}
+.tabbar button.active{color:var(--orange);}
+
+.view{display:none;}
+.view.active{display:block;}
+
+/* week selector */
+.weekbar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 8px;}
+.weekbar button{flex:0 0 auto;border:1px solid #e5e0d6;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;color:var(--black);}
+.weekbar button.active{background:var(--black);color:#fff;border-color:var(--black);}
+
+.daylist{display:flex;flex-direction:column;gap:8px;}
+.daybtn{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;border:1px solid #e5e0d6;background:#fff;}
+.daybtn.done{opacity:0.55;}
+.daybtn .left{display:flex;align-items:center;gap:10px;}
+.daybtn .letter{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:14px;}
+.daybtn .info b{display:block;font-size:14px;}
+.daybtn .info span{font-size:11px;color:var(--gray);}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid #ccc;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;}
+.check.checked{background:var(--green);border-color:var(--green);}
+
+.exlist{margin:0;padding-left:18px;}
+.exlist li{margin-bottom:6px;font-size:14px;}
+
+.progbar-wrap{background:#e5e0d6;border-radius:20px;height:8px;overflow:hidden;margin:6px 0 2px;}
+.progbar{background:var(--orange);height:100%;border-radius:20px;transition:width .3s;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:6px 4px;text-align:left;border-bottom:1px solid #eee;}
+th{font-size:11px;text-transform:uppercase;color:var(--gray);}
+
+.exdetail{border-bottom:1px solid #eee;padding:10px 0;}
+.exdetail:last-child{border-bottom:none;}
+.exdetail b{font-size:14px;display:block;margin-bottom:2px;}
+.exdetail p{margin:2px 0 0;font-size:13px;color:#444;}
+.muscletag{font-size:10px;background:var(--cream);color:var(--gray);padding:2px 6px;border-radius:8px;margin-right:3px;}
+
+.section-title{font-size:13px;font-weight:900;text-transform:uppercase;color:var(--gray);margin:18px 0 8px;letter-spacing:.03em;}
+.section-title:first-child{margin-top:0;}
+
+input[type=checkbox].big{width:20px;height:20px;}
+.mealtable td{vertical-align:top;font-size:12.5px;}
+.mealtable th{position:sticky;top:0;background:#fff;}
+
+.foodcheck{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0ede6;}
+.foodcheck label{flex:1;font-size:14px;}
+.foodcheck input{width:20px;height:20px;flex:0 0 auto;}
+.foodcheck.checked label{text-decoration:line-through;color:#aaa;}
+
+.dow-select{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+.dow-select button{border:1px solid #e5e0d6;background:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;}
+.dow-select button.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+.btn-primary{background:var(--black);color:#fff;border:none;border-radius:12px;padding:14px;font-weight:800;font-size:15px;width:100%;text-transform:uppercase;letter-spacing:.02em;}
+.btn-secondary{background:none;border:1px solid #ccc;color:var(--black);border-radius:12px;padding:10px;font-weight:700;font-size:13px;width:100%;}
+
+.shoplist-cat{margin-bottom:14px;}
+.shoplist-cat h3{font-size:13px;color:var(--orange);margin-bottom:6px;}
+
+input[type=number], input[type=text]{border:1px solid #ddd;border-radius:8px;padding:8px 10px;font-size:14px;width:100%;}
+.followrow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee;}
+.followrow .wk{width:56px;font-size:12px;font-weight:700;color:var(--gray);}
+.followrow input{flex:1;}
+
+a{color:inherit;}
+.hint{font-size:12px;color:var(--gray);margin-top:6px;}
+
+/* Timer */
+.timer-inline-btn{display:inline-flex;align-items:center;gap:6px;background:var(--black);color:#fff;border:none;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;margin-top:8px;margin-right:6px;}
+.timer-inline-btn .ic{font-size:13px;}
+
+.timer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.timer-overlay.open{display:flex;}
+.timer-sheet{background:#fff;width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;}
+.timer-label{font-size:13px;color:var(--gray);text-transform:uppercase;font-weight:700;letter-spacing:.03em;margin-bottom:6px;}
+.timer-display{font-size:56px;font-weight:900;letter-spacing:-.02em;margin:6px 0;font-variant-numeric:tabular-nums;}
+.timer-phase{font-size:15px;font-weight:800;text-transform:uppercase;margin-bottom:10px;padding:4px 14px;border-radius:20px;display:inline-block;}
+.timer-phase.effort{background:var(--orange);color:#fff;}
+.timer-phase.repos{background:var(--green);color:#fff;}
+.timer-phase.neutral{background:var(--cream);color:var(--gray);}
+.timer-rounds{font-size:13px;color:var(--gray);margin-bottom:14px;}
+.timer-controls{display:flex;gap:10px;margin-top:6px;}
+.timer-controls button{flex:1;border:none;border-radius:14px;padding:14px;font-weight:800;font-size:14px;text-transform:uppercase;}
+.timer-btn-primary{background:var(--orange);color:#fff;}
+.timer-btn-secondary{background:var(--cream);color:var(--black);}
+.timer-close{position:absolute;top:14px;right:18px;background:none;border:none;font-size:22px;color:var(--gray);}
+.timer-sheet{position:relative;}
+.timer-presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;}
+.timer-presets button{border:1px solid #e5e0d6;background:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;}
+.timer-presets button.active{background:var(--black);color:#fff;border-color:var(--black);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1 id="headerTitle">Force. Explosivité. Endurance.</h1>
+  <div class="sub" id="headerSub">Programme 8 semaines · Handball</div>
+</div>
+
+<div class="container">
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="card orange">
+      <h2 style="margin-bottom:4px;">Objectif -15kg</h2>
+      <div style="font-size:13px;opacity:.95;">Du lundi 6 juillet au dimanche 30 août 2026 — 8 semaines, 6 séances/semaine.</div>
+    </div>
+    <div class="grid3">
+      <div class="stat"><b>105</b><span>Départ (kg)</span></div>
+      <div class="stat" style="background:var(--black);color:#fff;"><b>~90</b><span>Objectif (kg)</span></div>
+      <div class="stat"><b>6/sem</b><span>Rythme</span></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-top:0;">Ta progression</div>
+      <div class="progbar-wrap"><div class="progbar" id="homeProg" style="width:0%"></div></div>
+      <div class="hint" id="homeProgText">0 / 48 séances faites</div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Les 3 règles d'or</h3>
+      <div style="font-size:13px;margin-bottom:8px;"><b>01.</b> La technique avant la charge.</div>
+      <div style="font-size:13px;margin-bottom:8px;"><b>02.</b> La régularité gagne.</div>
+      <div style="font-size:13px;">03. La cuisine fait 70%.</div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Le vrai calendrier</h3>
+      <div class="grid3">
+        <div class="stat"><b>~100-101</b><span>Fin S4</span></div>
+        <div class="stat"><b>~96-99</b><span>Fin S8</span></div>
+        <div class="stat"><b>3-4 mois</b><span>-90kg</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEMAINES / SEANCES -->
+  <div class="view" id="view-weeks">
+    <div class="weekbar" id="weekbar"></div>
+    <div id="weekContent"></div>
+  </div>
+
+  <!-- SEANCE DETAIL -->
+  <div class="view" id="view-session">
+    <button class="btn-secondary" style="margin-bottom:12px;" onclick="showView('weeks')">&larr; Retour au planning</button>
+    <div id="sessionContent"></div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="view" id="view-nutrition">
+    <div class="card dark">
+      <h2 style="margin-bottom:6px;">Nutrition</h2>
+      <div style="font-size:13px;color:#ddd;">Déficit doux, protéines hautes, méthode de l'assiette.</div>
+    </div>
+    <div class="grid3">
+      <div class="stat"><b>2300-2500</b><span>kcal/j</span></div>
+      <div class="stat"><b>~180g</b><span>Protéines/j</span></div>
+      <div class="stat"><b>2,5-3L</b><span>Eau/j</span></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">La méthode de l'assiette</h3>
+      <div style="font-size:13px;line-height:1.6;">
+        <b>½ légumes</b> — à volonté (crudités, tomates, courgettes...)<br>
+        <b>¼ protéines</b> — poulet, thon, œufs, poisson...<br>
+        <b>¼ féculents</b> — pâtes/riz (~80-100g crus) + 1 c.à.s. huile d'olive
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Semaine à afficher</h3>
+      <div class="dow-select" id="mealWeekToggle">
+        <button data-w="A" class="active">Semaine A</button>
+        <button data-w="B">Semaine B</button>
+        <button data-w="S78">Semaines 7-8</button>
+      </div>
+      <div id="mealTableWrap"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Idées de collations (~200-300 kcal)</h3>
+      <ul class="exlist" style="font-size:13px;">
+        <li>Fromage blanc/skyr + fruit + amandes</li>
+        <li>2 œufs durs + une pomme</li>
+        <li>Yaourt grec + miel + graines</li>
+        <li>Pain complet + fromage frais + jambon</li>
+        <li>Banane + poignée de noix (avant séance)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Pièges à éviter</h3>
+      <ul class="exlist" style="font-size:13px;">
+        <li>Alcool : limite au week-end</li>
+        <li>Sodas/boissons sucrées → eau, thé glacé sans sucre</li>
+        <li>Glaces/chips à l'apéro : occasionnel</li>
+        <li>Ne saute pas de repas</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- COURSES -->
+  <div class="view" id="view-shopping">
+    <div class="card orange">
+      <h2 style="margin-bottom:4px;">Liste de courses</h2>
+      <div style="font-size:13px;">Choisis les jours + la semaine (A ou B), la liste se génère automatiquement.</div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;margin-bottom:4px;">Semaine de repas</h3>
+      <div class="dow-select" id="shopWeekToggle">
+        <button data-w="A" class="active">Semaine A</button>
+        <button data-w="B">Semaine B</button>
+        <button data-w="S78">Semaines 7-8</button>
+      </div>
+      <div class="section-title">Jours à couvrir</div>
+      <div class="dow-select" id="shopDayToggle"></div>
+      <button class="btn-primary" style="margin-top:10px;" onclick="generateShoppingList()">Générer la liste</button>
+    </div>
+    <div id="shoppingResult"></div>
+  </div>
+
+  <!-- BIBLIOTHEQUE -->
+  <div class="view" id="view-library">
+    <div class="card dark">
+      <h2 style="margin-bottom:4px;">Bibliothèque d'exercices</h2>
+      <div style="font-size:13px;color:#ddd;">Technique de chaque mouvement.</div>
+    </div>
+    <div id="libraryContent"></div>
+  </div>
+
+  <!-- SUIVI -->
+  <div class="view" id="view-tracking">
+    <div class="card dark">
+      <h2 style="margin-bottom:4px;">Suivi</h2>
+      <div style="font-size:13px;color:#ddd;">Pèse-toi 1x/semaine, le matin à jeun.</div>
+    </div>
+    <div class="card">
+      <div id="followRows"></div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Ça ne bouge plus depuis 2 semaines ?</h3>
+      <ul class="exlist" style="font-size:13px;">
+        <li>Resserre un peu féculents/huile le soir</li>
+        <li>Ajoute 20-30 min de marche/jour</li>
+        <li>Vérifie l'alcool et le grignotage du week-end</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="font-size:14px;">Tu perds trop vite / épuisé ?</h3>
+      <ul class="exlist" style="font-size:13px;">
+        <li>Plus de 1,5kg/semaine → mange un peu plus</li>
+        <li>Priorise le sommeil (7-8h)</li>
+        <li>Garde tes protéines hautes</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-sheet">
+    <button class="timer-close" onclick="Timer.close()">✕</button>
+    <div class="timer-label" id="timerLabel">Chronomètre</div>
+    <div class="timer-presets" id="timerPresets"></div>
+    <div class="timer-phase neutral" id="timerPhase">Prêt</div>
+    <div class="timer-display" id="timerDisplay">00:00</div>
+    <div class="timer-rounds" id="timerRounds"></div>
+    <div class="timer-controls">
+      <button class="timer-btn-secondary" onclick="Timer.reset()">Réinitialiser</button>
+      <button class="timer-btn-primary" id="timerStartBtn" onclick="Timer.toggle()">Démarrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <button data-view="home" class="active"><span class="ic">🏠</span>Accueil</button>
+  <button data-view="weeks"><span class="ic">🗓️</span>Séances</button>
+  <button data-view="nutrition"><span class="ic">🍽️</span>Nutrition</button>
+  <button data-view="shopping"><span class="ic">🛒</span>Courses</button>
+  <button data-view="library"><span class="ic">📚</span>Exercices</button>
+  <button data-view="tracking"><span class="ic">📈</span>Suivi</button>
+</div>
+
+<script src="data.js"></script>
+<script src="timer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
